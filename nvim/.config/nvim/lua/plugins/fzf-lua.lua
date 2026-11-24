@@ -19,6 +19,13 @@ return {
       desc = "Grep",
     },
     {
+      "<leader>pS",
+      function()
+        require("fzf-lua").live_grep({ cwd = vim.fn.expand("%:p:h") })
+      end,
+      desc = "Live grep in current file's directory",
+    },
+    {
       "<leader>vh",
       "<cmd>FzfLua helptags<CR>",
       desc = "Help tags",
