@@ -6,16 +6,13 @@ return {
     'nvim-treesitter/nvim-treesitter',
   },
   opts = {
-    adapters = {
-      require('neotest-vstest') {},
-    },
     summary = {
       open = 'botright vsplit | vertical resize 80',
     },
     discovery = {
       -- Drastically improve performance in ginormous projects by
       -- only AST-parsing the currently opened buffer.
-      enabled = true,
+      enabled = false,
       -- Number of workers to parse files concurrently.
       -- A value of 0 automatically assigns number based on CPU.
       -- Set to 1 if experiencing lag.
@@ -27,6 +24,19 @@ return {
   },
   config = function(_, opts)
     local neotest = require("neotest")
+
+    local vstest = require("neotest-vstest")({})
+    -- neotest-vstest's root() recursively walks every directory below the nearest .sln
+    -- (including .git, bin/obj, node_modules and .claude/worktrees) synchronously on the
+    -- UI thread, which freezes nvim for minutes in the monorepo. Only search upward instead.
+    vstest.root = function(path)
+      local lib = require("neotest.lib")
+      return lib.files.match_root_pattern("*.sln", "*.slnx")(path)
+        or lib.files.match_root_pattern(".git")(path)
+        or path
+    end
+
+    opts.adapters = { vstest }
     neotest.setup(opts)
 
     vim.keymap.set(

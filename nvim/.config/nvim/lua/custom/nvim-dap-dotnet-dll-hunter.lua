@@ -24,7 +24,7 @@ end
 function M.get_highest_net_folder(bin_debug_path)
   local dirs = vim.fn.glob(bin_debug_path .. "/net*", false, true) -- Get all folders starting with 'net' in bin_debug_path
 
-  if dirs == 0 then
+  if #dirs == 0 then
     error("No netX.Y folders found in " .. bin_debug_path)
   end
 
@@ -37,7 +37,20 @@ function M.get_highest_net_folder(bin_debug_path)
   return dirs[1]
 end
 
--- Build and return the full path to the .dll file for debugging.
+-- Run a Debug build of the project, erroring (and aborting the launch) if it fails.
+function M.build_project(csproj)
+  vim.notify("Building " .. vim.fn.fnamemodify(csproj, ":t") .. "...", vim.log.levels.INFO, { title = "dap" })
+  vim.cmd("redraw")
+
+  local result = vim.system({ "dotnet", "build", csproj, "-c", "Debug", "--nologo", "-v", "q" }, { text = true }):wait()
+  if result.code ~= 0 then
+    local output = (result.stdout or "") .. (result.stderr or "")
+    vim.notify(output, vim.log.levels.ERROR, { title = "dap: build failed" })
+    error("dotnet build failed")
+  end
+end
+
+-- Build the project and return the full path to the .dll file for debugging.
 function M.build_dll_path()
   local current_file = vim.api.nvim_buf_get_name(0)
   local current_dir = vim.fn.fnamemodify(current_file, ":p:h")
@@ -51,6 +64,8 @@ function M.build_dll_path()
   if #csproj_files == 0 then
     error("No .csproj file found in project root")
   end
+
+  M.build_project(csproj_files[1])
 
   local project_name = vim.fn.fnamemodify(csproj_files[1], ":t:r")
   local bin_debug_path = project_root .. "/bin/Debug"

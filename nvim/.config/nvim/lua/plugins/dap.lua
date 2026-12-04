@@ -5,11 +5,12 @@ return {
     config = function()
       local dap, dapui = require("dap"), require("dapui")
 
-      local mason_path = vim.fn.stdpath("data") .. "/mason/packages/netcoredbg/netcoredbg"
+      -- Native arm64 build shipped by netcoredbg-macOS-arm64.nvim (Mason only has an x86_64 build for macOS)
+      local netcoredbg_path = vim.fn.stdpath("data") .. "/lazy/netcoredbg-macOS-arm64.nvim/netcoredbg/netcoredbg"
 
       local netcoredbg_adapter = {
         type = "executable",
-        command = mason_path,
+        command = netcoredbg_path,
         args = { "--interpreter=vscode" },
       }
 
@@ -44,7 +45,7 @@ return {
 
       dapui.setup()
 
-      vim.keymap.set("n", "q", function()
+      vim.keymap.set("n", "<leader>dq", function()
         dap.terminate()
         dap.clear_breakpoints()
       end, { desc = "Terminate and clear breakpoints" })
@@ -90,12 +91,10 @@ return {
     "rcarriga/nvim-dap-ui",
     dependencies = { "nvim-neotest/nvim-nio" }
   },
- -- for arm64
+  -- Only used to ship the arm64 netcoredbg binary; its setup() is not called because it
+  -- would overwrite the adapters and launch configuration above.
   {
     "Cliffback/netcoredbg-macOS-arm64.nvim",
-    dependencies = { "mfussenegger/nvim-dap" },
-    config = function()
-      require('netcoredbg-macOS-arm64').setup(require('dap'))
-    end
+    lazy = true,
   }
 }
