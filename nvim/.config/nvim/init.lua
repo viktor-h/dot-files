@@ -57,6 +57,10 @@ vim.filetype.add({
   extension = {
     bicep = 'bicep',
     bicepparam = 'bicep-params',
+    -- line-delimited JSON: one JSON value per line, highlight as plain JSON
+    ljson = 'json',
+    jsonl = 'json',
+    ndjson = 'json',
   },
 })
 
