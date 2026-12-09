@@ -5,8 +5,9 @@ return {
     config = function()
       local dap, dapui = require("dap"), require("dapui")
 
-      -- Native arm64 build shipped by netcoredbg-macOS-arm64.nvim (Mason only has an x86_64 build for macOS)
-      local netcoredbg_path = vim.fn.stdpath("data") .. "/lazy/netcoredbg-macOS-arm64.nvim/netcoredbg/netcoredbg"
+      -- Native arm64 build (3.2.0) installed by hand into Mason's package dir, since Mason only
+      -- has an x86_64 build for macOS. Don't let Mason update netcoredbg or it will replace it.
+      local netcoredbg_path = vim.fn.stdpath("data") .. "/mason/bin/netcoredbg"
 
       local netcoredbg_adapter = {
         type = "executable",

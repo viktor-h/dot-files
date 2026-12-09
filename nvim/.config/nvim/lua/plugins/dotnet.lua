@@ -50,6 +50,12 @@ return {
         on_attach = function(client, bufnr)
           vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
           client.server_capabilities.diagnosticProvider = { workspaceDiagnostics = true }
+
+          -- "Run Test" / "Debug Test" lenses above test methods, run through Roslyn's
+          -- already-loaded solution (debug uses dap.adapters.coreclr from dap.lua)
+          vim.lsp.codelens.enable(true, { bufnr = bufnr, client_id = client.id })
+          vim.keymap.set("n", "<leader>tl", vim.lsp.codelens.run,
+            { buffer = bufnr, desc = "Run code lens (Roslyn run/debug test)" })
         end,
         settings = {
           ["csharp|background_analysis"] = {
@@ -67,6 +73,10 @@ return {
             csharp_enable_inlay_hints_for_types = true,
             dotnet_enable_inlay_hints_for_parameters = true,
             dotnet_suppress_inlay_hints_for_parameters_that_match_argument_name = true,
+          },
+          ["csharp|code_lens"] = {
+            dotnet_enable_tests_code_lens = true,
+            dotnet_enable_references_code_lens = false,
           },
           ["csharp|completion"] = {
             dotnet_show_completion_items_from_unimported_namespaces = true,
